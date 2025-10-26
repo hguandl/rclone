@@ -1027,7 +1027,7 @@ func (f *Fs) _mkdir(ctx context.Context, dirPath string) error {
 		// defined in the RFC so the implementations vary wildly.
 		//
 		// owncloud returns 423/StatusLocked if the create is already in progress
-		if apiErr.StatusCode == http.StatusMethodNotAllowed || apiErr.StatusCode == http.StatusNotAcceptable || apiErr.StatusCode == http.StatusLocked {
+		if apiErr.StatusCode == http.StatusNotAcceptable || apiErr.StatusCode == http.StatusLocked {
 			return nil
 		}
 		// 4shared returns a 409/StatusConflict here which clashes
@@ -1036,6 +1036,9 @@ func (f *Fs) _mkdir(ctx context.Context, dirPath string) error {
 		// error codes too.
 		if f._dirExists(ctx, dirPath) {
 			return nil
+		} else if apiErr.StatusCode == http.StatusMethodNotAllowed {
+			apiErr.StatusCode = http.StatusConflict
+			return apiErr
 		}
 
 	}
